@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POS Terminal</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1 id="storeNameLabel">POS Terminal</h1>
+  <nav>
+    <a href="index.html" class="active">POS Terminal</a>
+    <a href="admin.html">Admin</a>
+    <a href="reports.html">Reports</a>
+  </nav>
+</header>
+
+<main class="pos-layout">
+  <section class="items-panel">
+    <div class="items-toolbar">
+      <input type="text" id="itemSearch" placeholder="Search items...">
+      <select id="categoryFilter"><option value="">All Categories</option></select>
+    </div>
+    <div id="itemsGrid" class="items-grid">
+      <p class="muted">Loading items...</p>
+    </div>
+  </section>
+
+  <section class="cart-panel">
+    <h2>Current Sale</h2>
+    <div id="cartItems" class="cart-items">
+      <p class="muted">Cart is empty</p>
+    </div>
+    <div class="cart-totals">
+      <div class="row"><span>Subtotal</span><span id="subtotalVal">₱0.00</span></div>
+      <div class="row"><span>Tax (<span id="taxRateLabel">0</span>%)</span><span id="taxVal">₱0.00</span></div>
+      <div class="row total"><span>Total</span><span id="totalVal">₱0.00</span></div>
+    </div>
+
+    <div class="cart-actions">
+      <button id="clearCartBtn" class="btn-secondary">Clear</button>
+      <button id="checkoutBtn" class="btn-primary">Checkout</button>
+    </div>
+  </section>
+</main>
+
+<!-- Step 1: choose payment method -->
+<div id="paymentMethodModal" class="modal hidden">
+  <div class="modal-content">
+    <h2>Payment Method</h2>
+    <p class="muted">Total due: <strong id="pmTotalLabel">₱0.00</strong></p>
+    <div class="payment-method-choices">
+      <button id="chooseCashBtn" class="payment-choice-btn">
+        <span class="pm-icon">💵</span>
+        <span>Cash</span>
+      </button>
+      <button id="chooseQrBtn" class="payment-choice-btn">
+        <span class="pm-icon">📱</span>
+        <span>QR / GCash</span>
+      </button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="cancelPaymentMethodBtn" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Step 2a: cash payment -->
+<div id="cashPaymentModal" class="modal hidden">
+  <div class="modal-content">
+    <h2>Cash Payment</h2>
+    <div class="row total"><span>Total</span><span id="cashTotalLabel">₱0.00</span></div>
+    <label>Cash Tendered</label>
+    <input type="number" id="tenderedInput" step="0.01" min="0" placeholder="0.00" autofocus>
+    <div class="row"><span>Change</span><span id="changeVal">₱0.00</span></div>
+    <div class="modal-actions">
+      <button type="button" id="backFromCashBtn" class="btn-secondary">Back</button>
+      <button type="button" id="confirmCashBtn" class="btn-primary">Confirm Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Step 2b: QR / GCash - show QR -->
+<div id="qrPaymentModal" class="modal hidden">
+  <div class="modal-content qr-modal-content">
+    <h2>Scan to Pay</h2>
+    <p class="muted" id="qrAccountLabel"></p>
+    <div id="qrImageWrap"></div>
+    <p class="qr-amount">Amount: <strong id="qrTotalLabel">₱0.00</strong></p>
+    <div class="modal-actions">
+      <button type="button" id="backFromQrBtn" class="btn-secondary">Back</button>
+      <button type="button" id="qrPaidOkBtn" class="btn-primary">OK, I've Paid</button>
+    </div>
+  </div>
+</div>
+
+<!-- Step 3: capture / upload GCash receipt photo -->
+<div id="receiptCaptureModal" class="modal hidden">
+  <div class="modal-content">
+    <h2>Attach Payment Receipt</h2>
+    <p class="muted">Take a photo of the GCash receipt, or upload one from your device.</p>
+
+    <div id="receiptPreviewWrap" style="display:none;">
+      <img id="receiptPreviewImg" src="" alt="Receipt preview">
+    </div>
+
+    <div class="receipt-capture-buttons">
+      <label class="btn-secondary file-btn">
+        📷 Take Photo
+        <input type="file" id="receiptCameraInput" accept="image/*" capture="environment" hidden>
+      </label>
+      <label class="btn-secondary file-btn">
+        🖼️ Upload Photo
+        <input type="file" id="receiptUploadInput" accept="image/*" hidden>
+      </label>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" id="backFromReceiptBtn" class="btn-secondary">Back</button>
+      <button type="button" id="confirmQrPaymentBtn" class="btn-primary" disabled>Confirm Payment</button>
+    </div>
+  </div>
+</div>
+
+<div id="receiptModal" class="modal hidden">
+  <div class="modal-content">
+    <h2>Sale Complete ✓</h2>
+    <pre id="receiptText"></pre>
+    <button id="closeReceiptBtn" class="btn-primary">New Sale</button>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script>document.getElementById('storeNameLabel').textContent = STORE_NAME;</script>
+<script src="assets/js/db.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="assets/js/pos.js"></script>
+</body>
+</html>

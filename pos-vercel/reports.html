@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div id="loadingGate" class="gate-loading">Checking access…</div>
+
+<div id="protectedContent" style="display:none;">
+  <header class="topbar">
+    <h1 id="storeNameLabel">POS</h1>
+    <nav>
+      <a href="index.html">POS Terminal</a>
+      <a href="admin.html">Admin</a>
+      <a href="materials.html">Materials</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="order-management.html">Orders</a>
+      <a href="reports.html" class="active">Reports</a>
+      <a href="#" id="logoutLink" class="logout-link">Log Out</a>
+    </nav>
+  </header>
+
+  <main class="reports-layout">
+    <h2>Sales Reports</h2>
+
+    <div class="reports-toolbar">
+      <label>From <input type="date" id="fromDate"></label>
+      <label>To <input type="date" id="toDate"></label>
+      <button id="filterBtn" class="btn-secondary">Filter</button>
+      <button id="todayBtn" class="btn-secondary">Today Only</button>
+    </div>
+
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="summary-label">Total Sales</div>
+        <div class="summary-value" id="sumCount">0</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Gross Revenue</div>
+        <div class="summary-value" id="sumRevenue">₱0.00</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Tax Collected</div>
+        <div class="summary-value" id="sumTax">₱0.00</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Items Sold</div>
+        <div class="summary-value" id="sumItems">0</div>
+      </div>
+    </div>
+
+    <h3>Top Selling Items</h3>
+    <table class="admin-table" id="topItemsTable">
+      <thead><tr><th>Item</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
+      <tbody><tr><td colspan="3" class="muted">No data</td></tr></tbody>
+    </table>
+
+    <h3>Transactions</h3>
+    <table class="admin-table" id="salesTable">
+      <thead><tr><th>#</th><th>Date/Time</th><th>Items</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody><tr><td colspan="9" class="muted">No data</td></tr></tbody>
+    </table>
+
+    <h3>Low Stock Materials</h3>
+    <table class="admin-table" id="lowStockTable">
+      <thead><tr><th>Material</th><th>Current Stock</th><th>Alert Threshold</th></tr></thead>
+      <tbody><tr><td colspan="3" class="muted">Loading...</td></tr></tbody>
+    </table>
+
+    <div class="eod-box">
+      <h3>End of Day</h3>
+      <p class="muted">Export today's sales as CSV, back up the full database as JSON, and optionally mark today's sales as "closed" so they won't be included in the next end-of-day export.</p>
+      <div class="admin-toolbar">
+        <button id="exportCsvBtn" class="btn-secondary">Export Filtered Sales (CSV)</button>
+        <button id="exportBackupBtn" class="btn-secondary">Export Full Database (JSON Backup)</button>
+        <button id="closeDayBtn" class="btn-primary">Close Day (Export + Mark Closed)</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="voidModal" class="modal hidden">
+  <div class="modal-content">
+    <h2>Void Transaction</h2>
+    <p class="muted" id="voidSaleLabel"></p>
+    <p class="muted">This will exclude the sale from revenue totals and reports, and restore any recipe materials it used back into stock. This cannot be undone — the transaction stays visible for your records, marked "Voided."</p>
+    <label>Reason (optional)</label>
+    <input type="text" id="voidReasonInput" placeholder="e.g. Customer changed order, wrong item rung up">
+    <div class="modal-actions">
+      <button type="button" id="cancelVoidBtn" class="btn-secondary">Cancel</button>
+      <button type="button" id="confirmVoidBtn" class="btn-primary" style="background:var(--danger);">Void Transaction</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/reports.js"></script>
+<script>
+  (async function gate() {
+    try {
+      const res = await fetch('/api/check');
+      const data = await res.json();
+      if (!data.authenticated) {
+        location.href = 'login.html?redirect=reports.html';
+        return;
+      }
+    } catch (err) {
+      location.href = 'login.html?redirect=reports.html';
+      return;
+    }
+
+    document.getElementById('storeNameLabel').textContent = STORE_NAME;
+    document.getElementById('logoutLink').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/logout', { method: 'POST' });
+      location.href = 'login.html';
+    });
+
+    document.getElementById('loadingGate').style.display = 'none';
+    document.getElementById('protectedContent').style.display = 'block';
+
+    document.getElementById('cancelVoidBtn').addEventListener('click', closeVoidModal);
+    document.getElementById('confirmVoidBtn').addEventListener('click', confirmVoid);
+
+    initReports();
+  })();
+</script>
+</body>
+</html>

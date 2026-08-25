@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Order</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1 id="storeNameLabel">Order Status</h1>
+</header>
+
+<main class="track-layout">
+  <div class="track-lookup-box">
+    <label>Order Code</label>
+    <div class="track-lookup-row">
+      <input type="text" id="orderCodeInput" placeholder="e.g. AB12CD" maxlength="8" style="text-transform:uppercase;">
+      <button id="lookupBtn" class="btn-primary">Track</button>
+    </div>
+  </div>
+
+  <div id="orderResult" class="hidden"></div>
+  <p id="notFoundMsg" class="muted hidden">We couldn't find an order with that code. Double-check it and try again.</p>
+
+  <p class="back-link"><a href="order.html">&larr; Place another order</a></p>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script>document.getElementById('storeNameLabel').textContent = STORE_NAME + ' — Order Status';</script>
+<script src="assets/js/order-status.js"></script>
+</body>
+</html>

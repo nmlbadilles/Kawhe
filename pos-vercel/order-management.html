@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Management</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div id="loadingGate" class="gate-loading">Checking access…</div>
+
+<div id="protectedContent" style="display:none;">
+  <header class="topbar">
+    <h1 id="storeNameLabel">POS</h1>
+    <nav>
+      <a href="index.html">POS Terminal</a>
+      <a href="admin.html">Admin</a>
+      <a href="materials.html">Materials</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="order-management.html" class="active">Orders</a>
+      <a href="reports.html">Reports</a>
+      <a href="#" id="logoutLink" class="logout-link">Log Out</a>
+    </nav>
+  </header>
+
+  <main class="admin-layout">
+    <h2>Order Management</h2>
+    <p class="muted">Orders placed from the customer <a href="order.html" target="_blank">order page</a> show up here. Advance each one as it moves through the kitchen.</p>
+
+    <div class="admin-toolbar">
+      <button class="order-filter-btn active" data-filter="active">Active</button>
+      <button class="order-filter-btn" data-filter="completed">Completed</button>
+      <button class="order-filter-btn" data-filter="cancelled">Cancelled</button>
+      <button class="order-filter-btn" data-filter="all">All</button>
+      <button id="refreshOrdersBtn" class="btn-secondary">Refresh</button>
+    </div>
+
+    <div id="ordersList" class="orders-list">
+      <p class="muted">Loading orders...</p>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/order-management.js"></script>
+<script>
+  (async function gate() {
+    try {
+      const res = await fetch('/api/check');
+      const data = await res.json();
+      if (!data.authenticated) {
+        location.href = 'login.html?redirect=order-management.html';
+        return;
+      }
+    } catch (err) {
+      location.href = 'login.html?redirect=order-management.html';
+      return;
+    }
+
+    document.getElementById('storeNameLabel').textContent = STORE_NAME;
+    document.getElementById('logoutLink').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/logout', { method: 'POST' });
+      location.href = 'login.html';
+    });
+
+    document.getElementById('loadingGate').style.display = 'none';
+    document.getElementById('protectedContent').style.display = 'block';
+
+    initOrderManagement();
+  })();
+</script>
+</body>
+</html>

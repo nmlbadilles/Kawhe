@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Login</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="login-body">
+  <div class="login-box">
+    <h1 id="storeNameLabel">POS</h1>
+    <h2>Admin Login</h2>
+    <p class="error" id="errorMsg" style="display:none;"></p>
+    <form id="loginForm">
+      <label>Username</label>
+      <input type="text" id="username" required autofocus>
+      <label>Password</label>
+      <input type="password" id="password" required>
+      <button type="submit">Log In</button>
+    </form>
+    <p class="back-link"><a href="index.html">&larr; Back to POS Terminal</a></p>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script>
+    document.getElementById('storeNameLabel').textContent = STORE_NAME;
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const errorMsg = document.getElementById('errorMsg');
+      errorMsg.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          const params = new URLSearchParams(location.search);
+          location.href = params.get('redirect') || 'admin.html';
+        } else {
+          errorMsg.textContent = data.error || 'Login failed.';
+          errorMsg.style.display = 'block';
+        }
+      } catch (err) {
+        errorMsg.textContent = 'Could not reach the server. Try again.';
+        errorMsg.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

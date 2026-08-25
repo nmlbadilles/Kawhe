@@ -1,0 +1,9 @@
+{
+  "name": "pos-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-DB POS system with Vercel serverless auth + Vercel Blob storage for the shared database.",
+  "dependencies": {
+    "@vercel/blob": "^2.6.1"
+  }
+}

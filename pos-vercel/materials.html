@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Materials</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div id="loadingGate" class="gate-loading">Checking access…</div>
+
+<div id="protectedContent" style="display:none;">
+  <header class="topbar">
+    <h1 id="storeNameLabel">POS</h1>
+    <nav>
+      <a href="index.html">POS Terminal</a>
+      <a href="admin.html">Admin</a>
+      <a href="materials.html" class="active">Materials</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="order-management.html">Orders</a>
+      <a href="reports.html">Reports</a>
+      <a href="#" id="logoutLink" class="logout-link">Log Out</a>
+    </nav>
+  </header>
+
+  <main class="admin-layout">
+    <h2>Materials / Ingredients Stock</h2>
+    <p class="muted">Track raw materials and ingredients here. Then in <strong>Admin</strong>, attach a "recipe" to each item so a sale automatically deducts the right amount of each material.</p>
+
+    <div class="admin-toolbar">
+      <button id="addMaterialBtn" class="btn-primary">+ Add Material</button>
+      <button id="exportMaterialsBtn" class="btn-secondary">Export Materials (JSON)</button>
+    </div>
+
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Unit</th>
+          <th>Stock</th>
+          <th>Low Stock Alert</th>
+          <th>Cost / Unit</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="materialsTableBody">
+        <tr><td colspan="6" class="muted">Loading...</td></tr>
+      </tbody>
+    </table>
+  </main>
+
+  <div id="materialModal" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="materialModalTitle">Add Material</h2>
+      <form id="materialForm">
+        <input type="hidden" id="materialId">
+        <label>Name</label>
+        <input type="text" id="materialName" placeholder="e.g. Ground Beef" required>
+        <label>Unit</label>
+        <input type="text" id="materialUnit" placeholder="e.g. g, ml, pcs" required>
+        <label>Current Stock</label>
+        <input type="number" id="materialStock" step="0.01" min="0" required>
+        <label>Low Stock Alert Threshold</label>
+        <input type="number" id="materialThreshold" step="0.01" min="0" placeholder="e.g. 500">
+        <label>Cost per Unit (optional, <span id="currencyLabel1">₱</span>)</label>
+        <input type="number" id="materialCost" step="0.01" min="0" placeholder="0.00">
+        <div class="modal-actions">
+          <button type="button" id="cancelMaterialBtn" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Save Material</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="restockModal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Adjust Stock</h2>
+      <form id="restockForm">
+        <input type="hidden" id="restockMaterialId">
+        <p id="restockMaterialLabel" class="muted"></p>
+        <label>Add / Remove Amount (use a negative number to remove)</label>
+        <input type="number" id="restockAmount" step="0.01" required>
+        <div class="modal-actions">
+          <button type="button" id="cancelRestockBtn" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Apply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/materials.js"></script>
+<script>
+  (async function gate() {
+    try {
+      const res = await fetch('/api/check');
+      const data = await res.json();
+      if (!data.authenticated) {
+        location.href = 'login.html?redirect=materials.html';
+        return;
+      }
+    } catch (err) {
+      location.href = 'login.html?redirect=materials.html';
+      return;
+    }
+
+    document.getElementById('storeNameLabel').textContent = STORE_NAME;
+    document.getElementById('currencyLabel1').textContent = CURRENCY_SYMBOL;
+    document.getElementById('logoutLink').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/logout', { method: 'POST' });
+      location.href = 'login.html';
+    });
+
+    document.getElementById('loadingGate').style.display = 'none';
+    document.getElementById('protectedContent').style.display = 'block';
+
+    initMaterials();
+  })();
+</script>
+</body>
+</html>

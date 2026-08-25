@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div id="loadingGate" class="gate-loading">Checking access…</div>
+
+<div id="protectedContent" style="display:none;">
+  <header class="topbar">
+    <h1 id="storeNameLabel">POS</h1>
+    <nav>
+      <a href="index.html">POS Terminal</a>
+      <a href="admin.html">Admin</a>
+      <a href="materials.html">Materials</a>
+      <a href="pricing.html" class="active">Pricing</a>
+      <a href="order-management.html">Orders</a>
+      <a href="reports.html">Reports</a>
+      <a href="#" id="logoutLink" class="logout-link">Log Out</a>
+    </nav>
+  </header>
+
+  <main class="admin-layout">
+    <h2>Pricing / Food Cost</h2>
+    <p class="muted">For every item with a recipe, this shows the raw ingredient cost (from Materials → Cost per Unit) and helps you price it. Set a <strong>target food cost %</strong> to get a suggested price, or type a price directly to see what food cost % it works out to — both stay in sync.</p>
+
+    <div class="eod-box">
+      <h3>Default Target Food Cost %</h3>
+      <p class="muted">Used for any item that doesn't have its own custom target yet. A common restaurant target is 28–35%.</p>
+      <div class="qr-settings-row">
+        <input type="number" id="defaultTargetInput" step="0.1" min="1" max="95" style="max-width:120px;">
+        <button id="saveDefaultBtn" class="btn-primary">Save Default</button>
+      </div>
+    </div>
+
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Food Cost (per unit)</th>
+          <th>Current Price</th>
+          <th>Target Food Cost %</th>
+          <th>Suggested / Set Price</th>
+          <th>Margin</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="pricingTableBody">
+        <tr><td colspan="7" class="muted">Loading...</td></tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/pricing.js"></script>
+<script>
+  (async function gate() {
+    try {
+      const res = await fetch('/api/check');
+      const data = await res.json();
+      if (!data.authenticated) {
+        location.href = 'login.html?redirect=pricing.html';
+        return;
+      }
+    } catch (err) {
+      location.href = 'login.html?redirect=pricing.html';
+      return;
+    }
+
+    document.getElementById('storeNameLabel').textContent = STORE_NAME;
+    document.getElementById('logoutLink').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/logout', { method: 'POST' });
+      location.href = 'login.html';
+    });
+
+    document.getElementById('loadingGate').style.display = 'none';
+    document.getElementById('protectedContent').style.display = 'block';
+
+    initPricing();
+  })();
+</script>
+</body>
+</html>
